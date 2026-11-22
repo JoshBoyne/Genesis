@@ -1,4 +1,8 @@
 package genesis.engine;
+import genesis.controller.RandomController;
+import genesis.organism.Action;
+import genesis.organism.Organism;
+import genesis.organism.Sensors;
 import genesis.world.World;
 import java.util.Random;
 /**
@@ -10,20 +14,39 @@ public class Simulation {
     private final Random rng;
     private final World world;
     private int tickCount = 0;
+    private int nextId = 0;
 
     public Simulation(Config config){
         this.config = config;
         this.rng = new Random(config.seed());
         this.world = new World(config.worldWidth(), config.worldHeight());
 
+        //scatters the starting food
         for(int i = 0; i < config.startingResources(); i++){
             world.spawnResource(rng, config.resourceEnergy());
+        }
+
+        //creates the starting organisms at random positions while facing random directions
+        for(int i = 0; i < config.startingOrganisms(); i++){
+            double x = rng.nextDouble() * config.worldWidth();
+            double y = rng.nextDouble() * config.worldHeight();
+            double heading = rng.nextDouble() * 2 * Math.PI;
+            world.addOrganism(new Organism(nextId++, x, y, heading, config.startingEnergy(), new RandomController(rng)));
         }
     }
 
     public void tick(){
         tickCount++;
         //add sense, decide, act, resolve, reproduce, log
+
+        //each organism decides what to do then does it
+        //will eventually split in 2 - everyone decides first then actions are applied
+        for(Organism o : world.getOrganisms()){
+            Action action = o.decide(new Sensors());
+            o.apply(action, config, world);
+        }
+        //remove the dead after the loop not inside it (can cause error)
+        world.getOrganisms().removeIf(o -> !o.isAlive());
     }
 
     public World getWorld(){
