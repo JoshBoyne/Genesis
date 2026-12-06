@@ -42,7 +42,8 @@ public class Simulation {
         //each organism decides what to do then does it
         //will eventually split in 2 - everyone decides first then actions are applied
         for(Organism o : world.getOrganisms()){
-            Action action = o.decide(new Sensors());
+            Sensors sensors = o.sense(world, config);
+            Action action = o.decide(sensors);
             o.apply(action, config, world);
         }
         //remove the dead after the loop not inside it (can cause error)

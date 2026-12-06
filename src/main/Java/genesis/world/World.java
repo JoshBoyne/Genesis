@@ -36,6 +36,23 @@ public class World {
         return x >= 0 && x < width && y >= 0 && y < height;
     }
 
+    //nearest resource within range of the point or null if there is none
+    //basic loop over every resource, spatial grid can replace it later if it gets too slow
+    public Resource nearestResource(double x, double y ,double range){
+        Resource nearest = null;
+        double best = range * range; //compare the squared distances - skips the square root
+        for(Resource r : resources){
+            double dx = r.x() -x;
+            double dy = r.y() -y;
+            double distanceSquared = dx * dx * dy * dy;
+            if(distanceSquared <= best){
+                best = distanceSquared;
+                nearest = r;
+            }
+        }
+        return nearest;
+    }
+
     public void addOrganism(Organism o){
         organisms.add(o);
     }

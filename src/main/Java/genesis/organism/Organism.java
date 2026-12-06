@@ -2,6 +2,7 @@ package genesis.organism;
 
 import genesis.controller.Controller;
 import genesis.engine.Config;
+import genesis.world.Resource;
 import genesis.world.World;
 
 /**
@@ -26,6 +27,25 @@ public class Organism {
         this.energy = energy;
         this.age = age;
         this.controller = controller;
+    }
+
+    //works out what the organism can sense right now (UC01) - doesnt change anything
+    public Sensors sense(World world, Config config){
+        double energyFraction = energy / config.startingEnergy();
+
+        Resource nearest = world.nearestResource(x, y, config.sensorRange());
+        if(nearest == null){
+            return new Sensors(0.0, 0.0, energyFraction); //nothing in range so those inputs are 0
+        }
+        double dx = nearest.x() - x;
+        double dy = nearest.y() - y;
+        double distance = Math.sqrt(dx * dx + dy * dy);
+        double proximity = 1.0 - distance / config.sensorRange(); //1 = on top of it, 0 = at edge of range
+
+        //angle to the resource minus the way its facing, wrapped in -PI...PI then scaled to -1...1
+        double angle = Math.atan2(dy,dx) - heading;
+        angle = Math.atan2(Math.sin(angle), Math.cos(angle));
+        return new Sensors(proximity, angle / Math.PI, energyFraction);
     }
 
     //asks the controller what to do
