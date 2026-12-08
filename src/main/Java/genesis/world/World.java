@@ -44,7 +44,7 @@ public class World {
         for(Resource r : resources){
             double dx = r.x() -x;
             double dy = r.y() -y;
-            double distanceSquared = dx * dx * dy * dy;
+            double distanceSquared = dx * dx + dy * dy;
             if(distanceSquared <= best){
                 best = distanceSquared;
                 nearest = r;

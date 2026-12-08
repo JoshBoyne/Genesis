@@ -31,7 +31,8 @@ public class Organism {
 
     //works out what the organism can sense right now (UC01) - doesnt change anything
     public Sensors sense(World world, Config config){
-        double energyFraction = energy / config.startingEnergy();
+        double energyFraction = Math.min(1.0, energy / config.startingEnergy()); //tops out at 1 even if its eaten
+                                                                                 //more than it started with
 
         Resource nearest = world.nearestResource(x, y, config.sensorRange());
         if(nearest == null){
@@ -69,6 +70,11 @@ public class Organism {
         //staying alive costs energy and moving costs more the further it goes
         energy -= config.baseEnergyCost() + config.moveEnergyCost() * distance;
         age++;
+    }
+
+    //gains energy of a food unit its just eaten
+    public void eat(double amount){
+        energy += amount;
     }
 
     //alive while it has energy

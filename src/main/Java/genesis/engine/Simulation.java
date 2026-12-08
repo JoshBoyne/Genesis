@@ -3,6 +3,7 @@ import genesis.controller.RandomController;
 import genesis.organism.Action;
 import genesis.organism.Organism;
 import genesis.organism.Sensors;
+import genesis.world.Resource;
 import genesis.world.World;
 import java.util.Random;
 /**
@@ -15,6 +16,7 @@ public class Simulation {
     private final World world;
     private int tickCount = 0;
     private int nextId = 0;
+    private int foodEaten = 0;
 
     public Simulation(Config config){
         this.config = config;
@@ -48,6 +50,23 @@ public class Simulation {
         }
         //remove the dead after the loop not inside it (can cause error)
         world.getOrganisms().removeIf(o -> !o.isAlive());
+
+        //eating: each surviving organism eats the nearest food thats within reach
+        //in list order so runs stay repeatable
+        for(Organism o : world.getOrganisms()){
+            Resource food = world.nearestResource(o.getX(), o.getY(), config.eatRadius());
+            if(food != null){
+                o.eat(food.energy());
+                world.getResources().remove(food);
+                //new food spawns somewhere else, so the amount stays the same
+                world.spawnResource(rng, config.resourceEnergy());
+                foodEaten++;
+            }
+        }
+    }
+
+    public boolean isExtinct(){
+        return world.getOrganisms().isEmpty();
     }
 
     public World getWorld(){
@@ -56,5 +75,9 @@ public class Simulation {
 
     public int getTickCount(){
         return tickCount;
+    }
+
+    public int getFoodEaten(){
+        return foodEaten;
     }
 }
