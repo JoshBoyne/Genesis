@@ -12,8 +12,6 @@ import javafx.stage.Stage;
 /**
  * JavaFX window. Draws world each frame, shows live stats, provides start, pause
  * resume and stop controls
- * For now it is only a placeholder start menu, the buttons don't do anything yet.
- * Run it with Launcher (green arrow in IntelliJ) or mvn javafx:run.
  */
 public class GuiApp extends Application {
 
@@ -25,8 +23,8 @@ public class GuiApp extends Application {
         Label subtitle = new Label("Emergent behaviour in evolving digital organisms");
         subtitle.setStyle("-fx-font-size: 14px; -fx-text-fill: #b0b4c0;");
 
-        //placeholder buttons - nothing happens when clicked
         Button start = menuButton("Start simulation");
+        start.setOnAction(e -> showMainPage(stage));
         Button settings = menuButton("Settings");
         Button quit = menuButton("Quit");
 
@@ -34,15 +32,21 @@ public class GuiApp extends Application {
         menu.setAlignment(Pos.CENTER);
         menu.setPadding(new Insets(30));
         menu.setStyle("-fx-background-color: #14161e;");
-        VBox.setMargin(start, new Insets(24, 0, 0, 0));//space between title and buttons
+        VBox.setMargin(start, new Insets(24, 0, 0, 0));
 
         stage.setTitle("Genesis");
         stage.setScene(new Scene(menu, 600, 400));
-        stage.setResizable(false);
         stage.show();
     }
 
-    //menu button - all same size
+    //swaps the start menu for the main page
+    private void showMainPage(Stage stage){
+        stage.setScene(new Scene(new MainPage(), 960, 600));
+        stage.sizeToScene();
+        stage.centerOnScreen();
+    }
+
+    //one menu button, all the same size
     private Button menuButton(String text){
         Button button = new Button(text);
         button.setPrefWidth(200);
